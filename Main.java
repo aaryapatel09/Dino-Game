@@ -189,7 +189,7 @@ public class Main extends JPanel implements KeyListener {
 	}
 	
 	public void keyReleased(KeyEvent e) {
-		if ((e.getKeyCode() == KeyEvent.VK_SPACE)|| (e.getKeyCode() == KeyEvent.VK_UP) && (!check)) {
+		if (((e.getKeyCode() == KeyEvent.VK_SPACE) || (e.getKeyCode() == KeyEvent.VK_UP)) && (!check)) {
 			count2 ++;
 			
 			count1 = 0;
