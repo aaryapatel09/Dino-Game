@@ -61,17 +61,11 @@ public class ClassObjects {
 	}
 	
 	public void moveByAmount(int x, int y) {
-	
-		
-		
-		this.y += y/2;
-		this.y += y/2;
-		if (this.y> 540) {
+		this.x += x;
+		this.y += y;
+		if (this.y > 540) {
 			this.y = 540;
 		}
-		
-		
-		
 	}
 	
 	public void applyWindowLimits(int windowWidth, int windowHeight) {
