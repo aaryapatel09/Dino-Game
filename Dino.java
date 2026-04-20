@@ -8,8 +8,6 @@ public class Dino extends ClassObjects {
 	// FIELDS
 	private double velX, velY;
 	private boolean onSurface;
-	
-	private boolean not_dead = true;
 	int y;
 	
 	
@@ -36,65 +34,15 @@ public class Dino extends ClassObjects {
 	
 	
 	public Dino(int x, int y) {
-		
-		
-		super("main-character4.png",x,y,40,43);
-			
-		
-		
-		
-		
+		super("main-character4.png", x, y, 40, 43);
 		velX = 0;
 		velY = 0;
 		onSurface = true;
-		
-		
 	}
-	
-	
-	public Dino(int x, int y, int num) {
-		
-		
-		super("main-character1.png",x,y,40,43);
-			
-		
-		
-		
-		
-		velX = 0;
-		velY = 0;
-		onSurface = true;
-		
-		
-	}
-	
-	
-	public Dino(int x, int y, String z) {
-		
-		
-		super("main-character2.png",x,y,40,43);
-			
-		
-		
-		
-		
-		velX = 0;
-		velY = 0;
-		onSurface = true;
-		
-		
-	}
-	
-	
-	
-	
+
+
 	// METHODS
-	
-	public void walk(int dir) { // Makes the dino run across the screen
-		if (Math.abs(velX) < 10)
-			velX += dir;
-	}
-	
+
 	public void jump() { // Makes the dino jump
 		
 		y = super.getY();
@@ -126,13 +74,5 @@ public class Dino extends ClassObjects {
 		
 		moveByAmount((int)velX, (int)velY);
 	}
-	
-	
-	public boolean isDead() { // Allows the game to reset after the dino dies.
-		return not_dead;
-		
-	}
-	
-	
-	
-}	
+}
+
