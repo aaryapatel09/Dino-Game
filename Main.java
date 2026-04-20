@@ -7,13 +7,19 @@
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.geom.AffineTransform;
+import java.io.*;
+import java.nio.file.*;
 import java.util.Random;
 import javax.swing.*;
 public class Main extends JPanel implements KeyListener {
-	
+
 	//FIELDS:
 	public static final int DRAWING_WIDTH = 800;
 	public static final int DRAWING_HEIGHT = 600;
+	private static final Path HIGH_SCORE_PATH =
+		Paths.get(System.getProperty("user.home"), ".dino-score");
+	private static int highScore = loadHighScore();
+	private static boolean highScoreSavedThisRound = false;
 	private static boolean check;
 	private static boolean shield_check = false;
 	private static int land_shift = 0;
@@ -99,7 +105,11 @@ public class Main extends JPanel implements KeyListener {
 		Graphics2D g2 = (Graphics2D) g;
 		AffineTransform at = g2.getTransform();
 		g2.scale(ratioX, ratioY);
-		g.drawString("Score: " + num + "", 50,300);
+
+		g.setColor(new Color(40, 40, 60));
+		g.setFont(new Font("SansSerif", Font.BOLD, 20));
+		g.drawString("Score: " + num, 30, 34);
+		g.drawString("Best: " + highScore, 30, 58);
 		
 		//DRAWING ALL OBJECTS
 		
@@ -125,11 +135,64 @@ public class Main extends JPanel implements KeyListener {
 		palmtree4.draw(g, this);
 		
 		dino.draw(g, this);
-		
+
 		shield.draw(g, this);
-	
+
+		if (check && countz == 1) {
+			drawGameOver(g);
+		}
+
 		g2.setTransform(at);
-		
+
+	}
+
+	private void drawGameOver(Graphics g) {
+		// Full-canvas darkening overlay to signal that input is on hold.
+		g.setColor(new Color(0, 0, 0, 140));
+		g.fillRect(0, 0, DRAWING_WIDTH, DRAWING_HEIGHT);
+
+		g.setColor(Color.WHITE);
+		g.setFont(new Font("SansSerif", Font.BOLD, 56));
+		String title = "GAME OVER";
+		int w = g.getFontMetrics().stringWidth(title);
+		g.drawString(title, (DRAWING_WIDTH - w) / 2, 230);
+
+		g.setFont(new Font("SansSerif", Font.PLAIN, 22));
+		String line1 = "Score: " + num + "    Best: " + highScore;
+		int w1 = g.getFontMetrics().stringWidth(line1);
+		g.drawString(line1, (DRAWING_WIDTH - w1) / 2, 280);
+
+		if (num >= highScore && num > 0) {
+			g.setColor(new Color(120, 220, 160));
+			String nb = "New best!";
+			int wb = g.getFontMetrics().stringWidth(nb);
+			g.drawString(nb, (DRAWING_WIDTH - wb) / 2, 310);
+			g.setColor(Color.WHITE);
+		}
+
+		g.setFont(new Font("SansSerif", Font.PLAIN, 18));
+		String hint = "Press R to restart";
+		int w2 = g.getFontMetrics().stringWidth(hint);
+		g.drawString(hint, (DRAWING_WIDTH - w2) / 2, 360);
+	}
+
+	private static int loadHighScore() {
+		try {
+			if (!Files.exists(HIGH_SCORE_PATH)) return 0;
+			String raw = Files.readString(HIGH_SCORE_PATH).trim();
+			return raw.isEmpty() ? 0 : Integer.parseInt(raw);
+		} catch (IOException | NumberFormatException e) {
+			return 0;
+		}
+	}
+
+	private static void saveHighScore(int value) {
+		try {
+			Files.writeString(HIGH_SCORE_PATH, Integer.toString(value));
+		} catch (IOException e) {
+			// Persistence is best-effort — a read-only home directory shouldn't
+			// crash the game. Silent failure is acceptable for a local score.
+		}
 	}
 	
 	public void keyPressed(KeyEvent e) { //Helps the dino jump
@@ -210,9 +273,18 @@ public class Main extends JPanel implements KeyListener {
 	}
 	public void run() {
 		while (running1) {
-			
+
 			check = checkDino();
-			
+
+			// Persist best score exactly once per run when the dino first dies.
+			if (check && !highScoreSavedThisRound) {
+				if (num > highScore) {
+					highScore = num;
+					saveHighScore(highScore);
+				}
+				highScoreSavedThisRound = true;
+			}
+
 			shield_check = checkDinoShield();
 			
 			if (shield_check) {
@@ -276,8 +348,8 @@ public class Main extends JPanel implements KeyListener {
 			
 			    
 			    restKeyPressed = false;
-			
-			   
+			    highScoreSavedThisRound = false;
+
 			    num = 0;
 			   
 			    check = false;
