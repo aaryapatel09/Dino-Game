@@ -37,11 +37,10 @@ public class Main extends JPanel implements KeyListener {
 	private int maxDistance;
    
 	private static int countz = 0;
-	private boolean not_alive = false;
 	private static int num = 0;
 	private static int counter = 0;
 	private boolean restKeyPressed, upKeyPressed;
-	private static Boolean running = false, running1 = true, running2 = false;
+	private static Boolean running = false, running1 = true;
 	public Main() {
 		super();
 		
@@ -138,13 +137,12 @@ public class Main extends JPanel implements KeyListener {
 		if ((e.getKeyCode() == KeyEvent.VK_SPACE) || (e.getKeyCode() == KeyEvent.VK_UP)) {
 			
 			if (countz == 0) {
-			
+
 				sand = new ClassObjects("sandlayoutpng.png", 0, 590, 900, 10);
 				dino = new Dino("dino.gif",dino.getX(),dino.getY());
 				upKeyPressed = false;
 				running = true;
 				countz =1;
-				running2 = true;
 			}
 			
 			else {
@@ -485,11 +483,6 @@ public class Main extends JPanel implements KeyListener {
 		}
 	}
 	public static void main(String[] args) {
-		SwingUtilities.invokeLater(new Runnable() {
-			public void run() {
-	
-			}
-		});
 		JFrame w = new JFrame("Dino Game");
 		w.setBounds(100, 100, 600, 480);
 		w.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
